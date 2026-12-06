@@ -1,0 +1,20 @@
+from fastapi import FastAPI
+
+from app.database import get_db
+
+app = FastAPI(
+    title="API FNE 2022",
+    description="FastAPI + PyMongo com dados abertos do FNE (SUDENE).",
+    version="1.0.0",
+)
+
+
+@app.get("/", tags=["Sistema"])
+def home():
+    return {"mensagem": "API FNE 2022 ativa.", "documentacao": "/docs"}
+
+
+@app.get("/saude", tags=["Sistema"])
+def saude():
+    get_db().client.admin.command("ping")
+    return {"mongodb": "ok", "banco": get_db().name}
