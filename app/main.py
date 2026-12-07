@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.database import get_db
-from app.routers import relatorios
+from app.routers import relatorios, estatisticas
 
 app = FastAPI(
     title="API FNE 2022",
@@ -10,6 +10,7 @@ app = FastAPI(
 )
 
 app.include_router(relatorios.router)
+app.include_router(estatisticas.router)
 
 @app.get("/", tags=["Sistema"])
 def home():
