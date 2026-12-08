@@ -1,13 +1,41 @@
 from fastapi import FastAPI
+import logging
+import time
+from fastapi import FastAPI, Request
 
+from app.errors import registrar_handlers_erro
 from app.database import get_db
 from app.routers import relatorios, estatisticas
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+
+logger = logging.getLogger("api.main")
 
 app = FastAPI(
     title="API FNE 2022",
     description="FastAPI + PyMongo com dados abertos do FNE (SUDENE).",
     version="1.0.0",
 )
+
+registrar_handlers_erro(app)
+
+@app.middleware("http")
+async def log_requisicoes(request: Request, call_next):
+    inicio = time.perf_counter()
+    resposta = await call_next(request)
+    duracao = (time.perf_counter() - inicio) * 1000
+    logger.info(
+        "%s %s - %d (%.2f ms)",
+        request.method,
+        request.url.path,
+        resposta.status_code,
+        duracao,
+    )
+    return resposta
+
 
 app.include_router(relatorios.router)
 app.include_router(estatisticas.router)
