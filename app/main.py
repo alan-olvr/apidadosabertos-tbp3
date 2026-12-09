@@ -1,11 +1,11 @@
-from fastapi import FastAPI
 import logging
 import time
 from fastapi import FastAPI, Request
 
+from app.routers import contratos 
 from app.errors import registrar_handlers_erro
 from app.database import get_db
-from app.routers import relatorios, estatisticas
+from app.routers import contratos, relatorios, estatisticas
 
 logging.basicConfig(
     level=logging.INFO,
@@ -39,6 +39,7 @@ async def log_requisicoes(request: Request, call_next):
 
 app.include_router(relatorios.router)
 app.include_router(estatisticas.router)
+app.include_router(contratos.router)
 
 @app.get("/", tags=["Sistema"])
 def home():
