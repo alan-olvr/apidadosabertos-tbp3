@@ -24,11 +24,11 @@ CAMPOS_ORDENACAO = {
     "setor",
 }
 
-def validar_referencias(db, uf: str |None = None, cod_municipio: int | None = None) -> None:
+def validar_referencias(db, uf: str | None = None, cod_municipio: int | None = None) -> None:
     if uf is not None:
-       garantir_existe(
+        garantir_existe(
             db.ufs,
-            {"uf": uf},
+            {"_id": uf},
             f"UF {uf} não encontrada.",
         )
     if cod_municipio is not None:
@@ -39,10 +39,10 @@ def validar_referencias(db, uf: str |None = None, cod_municipio: int | None = No
         )
         if uf is not None and municipio.get("uf") != uf:
             raise HTTPException(
-                status_code=400,
+                status_code=422,
                 detail=f"O município {cod_municipio} ({municipio.get('nome')}) pertence à UF '{municipio.get('uf')}', e não a '{uf}'.",
             )
-
+        
 def montar_filtro_contratos(
     uf: list[str] | None = None,
     cod_municipio: int | None = None,
