@@ -1,21 +1,22 @@
-import logging 
-from bson.errors import InvalidDocument
-from fastapi import HTTPException, Request
+import logging
+from bson.errors import InvalidId
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pymongo.errors import PyMongoError, DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 
 logger = logging.getLogger("api.errors")
 
-def registrar_handlers_erro(app: FastAPI) -> None:
-    @app.exception_handler(InvalidID)
-    async def erro_object_id_invalido(_: Request, exc: InvalidID):
 
+def registrar_handlers_erro(app: FastAPI) -> None:
+    @app.exception_handler(InvalidId)
+    async def erro_object_id_invalido(_: Request, exc: InvalidId):
         return JSONResponse(
             status_code=400,
             content={
-                "erro": "ID inválido.",
-                "detalhes": f"O identificador informado não é um ObjectId válido (24 caracteres hexadecimais). ({exc})",},
+                "erro": "ID inválido",
+                "detalhe": f"O identificador informado não é um ObjectId válido (24 caracteres hexadecimais). ({exc})",
+            },
         )
 
     @app.exception_handler(DuplicateKeyError)
@@ -41,10 +42,9 @@ def registrar_handlers_erro(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def erro_validacao(_: Request, exc: RequestValidationError):
-
         detalhes = [
             {
-                "campo": "->".join(str(loc) for loc in err["loc"]),
+                "campo": " -> ".join(str(loc) for loc in err["loc"]),
                 "mensagem": err["msg"],
             }
             for err in exc.errors()
