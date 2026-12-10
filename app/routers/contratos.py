@@ -53,7 +53,7 @@ def montar_filtro_contratos(
     tipo_pessoa: Literal["PF", "PJ"] | None = None,
     urbano_rural: Literal["Urbano", "Rural"] | None = None,
     codigo_regex: str | None = None,
-    buscar: str | None = None,
+    busca: str | None = None,
     valor_gt: float | None = None,
     valor_gte: float | None = None,
     valor_lt: float | None = None,
@@ -93,8 +93,8 @@ def montar_filtro_contratos(
         padrao = re.escape(codigo_regex.strip())
         condicoes.append({"codigo_contrato": {"$regex": padrao, "$options": "i"}})
 
-    if buscar:
-        padrao = re.escape(buscar.strip())
+    if busca:
+        padrao = re.escape(busca.strip())
         condicoes.append(
             {
                 "$or": [

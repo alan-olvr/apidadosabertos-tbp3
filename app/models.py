@@ -13,14 +13,14 @@ class PaginaResposta(BaseModel, Generic[T]):
 class ContratoBase(BaseModel):
     data_contratacao: datetime = Field(..., description="Data de contratação (ISO 8601).")
     codigo_contrato: str = Field(..., min_length=1, max_length=60)
-    cod_municipio: str = Field(..., gt=0, description="Código IBGE  de 7 municipios")
+    cod_municipio: int = Field(..., gt=0, description="Código IBGE de 7 dígitos do município.")
     uf: str = Field(..., min_length=2, max_length=2)
-    urbano_rural: Literal["Urbano", "Rural"] 
+    urbano_rural: Literal["Urbano", "Rural"]
     tipo_pessoa: Literal["PF", "PJ"]
     porte: str = Field(..., min_length=1, max_length=20)
     programa: str = Field(..., min_length=1, max_length=120)
     setor: str = Field(..., min_length=1, max_length=120)
-    valor_contratado: float = Field(..., ge=0, description="Valor contratado em reais (>= 0)")
+    valor_contratado: float = Field(..., ge=0, description="Valor contratado em reais (>= 0).")
 
     @field_validator("uf")
     @classmethod
@@ -30,20 +30,22 @@ class ContratoBase(BaseModel):
             raise ValueError("UF deve ser uma sigla de 2 letras.")
         return uf
 
-class ContratoEntrada(ContratoBase):
-        pass
 
-class ContratoAtualizacao(ContratoBase):
+class ContratoEntrada(ContratoBase):
+    pass
+
+
+class ContratoAtualizacao(BaseModel):
     data_contratacao: datetime | None = None
-    codigo_contrato: str | None = Field(None, min_length=1, max_length=60)
-    cod_municipio: int | None = Field(default = None, gt = 0),
-    uf: str | None = Field(default = None, min_length=2, max_length=2)
+    codigo_contrato: str | None = Field(default=None, min_length=1, max_length=60)
+    cod_municipio: int | None = Field(default=None, gt=0)
+    uf: str | None = Field(default=None, min_length=2, max_length=2)
     urbano_rural: Literal["Urbano", "Rural"] | None = None
     tipo_pessoa: Literal["PF", "PJ"] | None = None
-    porte: str | None = Field(default = None, min_length=1, max_length=20)
-    programa: str | None = Field(default = None, min_length=1, max_length=120)
-    setor: str | None = Field(default = None, min_length=1, max_length=120)
-    valor_contratado: float | None = Field(default = None, ge=0)
+    porte: str | None = Field(default=None, min_length=1, max_length=20)
+    programa: str | None = Field(default=None, min_length=1, max_length=120)
+    setor: str | None = Field(default=None, min_length=1, max_length=120)
+    valor_contratado: float | None = Field(default=None, ge=0)
 
     @field_validator("uf")
     @classmethod
@@ -55,9 +57,9 @@ class ContratoAtualizacao(ContratoBase):
             raise ValueError("UF deve ser uma sigla de 2 letras.")
         return uf
 
+
 class ContratoSaida(ContratoBase):
     id: str
-
 
 class RegiaoSiglaNome(BaseModel):
     sigla: str 
