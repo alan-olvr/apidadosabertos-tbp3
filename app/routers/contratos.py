@@ -233,6 +233,7 @@ def obter_contrato(contrato_id: str):
     doc = garantir_existe(db.contratos, {"_id": oid}, f"Contrato não encontrado.")
     return to_api(doc)
 
+@router.patch("/{contrato_id}", response_model=ContratoSaida)
 def atualizar_contrato(contrato_id: str, dados: ContratoAtualizacao):
     oid = validar_object_id(contrato_id)
     db = get_db()
