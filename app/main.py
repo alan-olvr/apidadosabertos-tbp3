@@ -7,6 +7,16 @@ from app.errors import registrar_handlers_erro
 from app.database import get_db
 from app.routers import contratos, relatorios, estatisticas
 
+from app.routers import (
+    contratos,
+    estatisticas,
+    municipios,
+    programas,
+    relatorios,
+    setores,
+    ufs,
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -40,6 +50,10 @@ async def log_requisicoes(request: Request, call_next):
 app.include_router(relatorios.router)
 app.include_router(estatisticas.router)
 app.include_router(contratos.router)
+app.include_router(municipios.router)
+app.include_router(ufs.router)
+app.include_router(programas.router)
+app.include_router(setores.router)
 
 @app.get("/", tags=["Sistema"])
 def home():
