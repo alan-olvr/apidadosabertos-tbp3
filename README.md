@@ -37,15 +37,21 @@ Números da base: 695.711 contratos, R$ 32,25 bilhões contratados, 2.061 munic�
 ```
 apidadosabertos-tbp3/
 ├── app/
-│   ├── main.py            # aplicação FastAPI
+│   ├── main.py            # aplicação FastAPI, logging e middleware
 │   ├── config.py          # leitura do .env
 │   ├── database.py        # conexão com o MongoDB e criação dos índices
+│   ├── errors.py          # handlers globais de exceções
 │   ├── estatisticas.py    # recálculo dos campos agregados
 │   ├── models.py          # modelos Pydantic
-│   ├── utils.py           # helpers (validação de ObjectId etc.)
+│   ├── utils.py           # helpers (validação de ObjectId, paginação etc.)
 │   └── routers/
 │       ├── relatorios.py  # agregações ($match, $group, $lookup...)
-│       └── ...            # [PREENCHER: routers do CRUD]
+│       ├── estatisticas.py # recálculo dos agregados
+│       ├── contratos.py   # CRUD, filtros avançados e consulta por período
+│       ├── municipios.py  # CRUD de municípios (chave IBGE)
+│       ├── ufs.py         # CRUD de unidades federativas (chave sigla)
+│       ├── programas.py   # CRUD de programas do FNE
+│       └── setores.py     # CRUD de setores econômicos
 ├── scripts/
 │   ├── converter_ods.py       # ODS -> CSV em streaming
 │   ├── fne_transformacao.py   # limpeza e transformação em documentos
@@ -98,18 +104,21 @@ python -m analises.gerar_relatorio  # saída em analises/graficos/
 |---|---|---|
 | Sistema | `GET /`, `GET /saude` | Status da API e do MongoDB |
 | Relatórios | `GET /relatorios/resumo` | Totais gerais (quantidade, soma, média, mínimo, máximo, período) |
-| Relatórios | `GET /relatorios/agrupado?por=` | Estatísticas por `uf`, `programa`, `setor`, `porte`, 
-`tipo_pessoa` ou `urbano_rural` |
+| Relatórios | `GET /relatorios/agrupado?por=` | Estatísticas por `uf`, `programa`, `setor`, `porte`, `tipo_pessoa` ou `urbano_rural` |
 | Estatísticas | `POST /estatisticas/recalcular` | Recalcula os campos agregados de `ufs`, `municipios`, `programas` e `setores` após alterações em `contratos` (200, 409 se já houver um recálculo em andamento, 503 se o banco estiver indisponível) |
 | Relatórios | `GET /relatorios/evolucao-mensal` | Série mensal de contratos e valores |
 | Relatórios | `GET /relatorios/top-municipios` | Ranking de municípios (`$lookup`) |
 | Relatórios | `GET /relatorios/por-mesorregiao` | Agregação por mesorregião (`$lookup` + `$unwind` + `$group`) |
 | Relatórios | `GET /relatorios/programa-setor` | Cruzamento programa x setor (relação N:N) |
-| CRUD | [PREENCHER: POST, GET, PATCH/PUT, DELETE por coleção] | [PREENCHER] |
+| Contratos (CRUD) | `POST /contratos`, `GET /contratos`, `GET /contratos/por-periodo`, `GET /contratos/{id}`, `PATCH /contratos/{id}`, `DELETE /contratos/{id}` | CRUD completo, filtros avançados (`$gt`, `$gte`, `$lt`, `$lte`, `$ne`, `$in`, `$and`, `$or`, `$regex`), ordenação, paginação e consulta por intervalo de datas |
+| Municípios (CRUD) | `POST /municipios`, `GET /municipios`, `GET /municipios/{cod_municipio}`, `PATCH /municipios/{cod_municipio}`, `DELETE /municipios/{cod_municipio}` | CRUD de municípios por código IBGE, filtro por UF e busca textual por nome (`$regex`) |
+| UFs (CRUD) | `POST /ufs`, `GET /ufs`, `GET /ufs/{sigla}`, `PATCH /ufs/{sigla}`, `DELETE /ufs/{sigla}` | CRUD de UFs por sigla com proteção contra exclusão se houver vínculos |
+| Programas (CRUD) | `POST /programas`, `GET /programas`, `GET /programas/{id}`, `PATCH /programas/{id}`, `DELETE /programas/{id}` | CRUD de programas do FNE com busca textual (`$regex`) e filtro por UF atuante |
+| Setores (CRUD) | `POST /setores`, `GET /setores`, `GET /setores/{id}`, `PATCH /setores/{id}`, `DELETE /setores/{id}` | CRUD de setores econômicos com busca textual (`$regex`) e filtro por UF atuante |
 
 **Filtros comuns dos relatórios:** `uf` (um ou mais), `programa`, `setor`, `porte`, `tipo_pessoa` (PF/PJ), `urbano_rural`, `inicio` e `fim` (AAAA-MM-DD), `valor_min`, `valor_max`.
 
-**Códigos HTTP:** 200 (sucesso), 422 (parâmetro inválido, com mensagem em português), 503 (banco indisponível). [PREENCHER: 201, 204, 404, 409 do CRUD]
+**Códigos HTTP:** 200 (sucesso), 201 (recurso criado), 204 (removido sem conteúdo), 400 (ObjectId ou referência inválida), 404 (recurso não encontrado), 409 (conflito de chave duplicada ou vínculo ativo na exclusão), 422 (parâmetro inválido, com mensagem em português), 503 (banco indisponível).
 
 ## 7. Mais documentação
 
@@ -121,4 +130,4 @@ python -m analises.gerar_relatorio  # saída em analises/graficos/
 
 - O campo `CONTRATO` do arquivo original **não é único** (40.295 códigos distintos em 695.711 linhas) e vem parcialmente mascarado, por isso não é usado como chave.
 - O arquivo não traz nome do município nem identificação do beneficiário; o nome vem do IBGE.
-- Os campos agregados (`qtd_contratos`, `valor_total` etc. em `ufs`, `municipios`, `programas` e `setores`) são um retrato do momento da importação e ficam desatualizados após alterações na coleção `contratos`; o recálculo está em `app/estatisticas.py`.
+- Os campos agregados (`qtd_contratos`, `valor_total` etc. em `ufs`, `municipios`, `programas` e `setores`) são um retrato do momento da importação e ficam desa'tualizados após alterações na coleção `contratos`; o recálculo está em `app/estatisticas.py`.

@@ -124,7 +124,47 @@ São 34 combinações programa x setor. As 4 de maior valor:
 
 ## 11. Operadores do CRUD (Membro B)
 
-[PREENCHER: exemplos de listagem com `$gt`, `$ne`, `$or`, `$regex`, `sort`, `skip`/`limit` e os resultados.]
+Os endpoints de listagem (`GET /contratos`, `GET /municipios`, `GET /ufs`, `GET /programas` e `GET /setores`) retornam resposta paginada com metadados (`total`, `skip`, `limit`, `itens`) e suportam filtros combinados em MongoDB:
+
+### a) Operadores `$in`, `$gt`, `$lte`, `$and`, `sort` e `skip`/`limit`
+```http
+GET /contratos?uf=CE&uf=BA&valor_gt=100000&valor_lte=500000&sort_by=valor_contratado&ordem=desc&skip=0&limit=10
+```
+* **Filtro MongoDB gerado:** `{"$and": [{"uf": {"$in": ["CE", "BA"]}}, {"valor_contratado": {"$gt": 100000.0, "$lte": 500000.0}}]}`
+* **Ordenação e paginação:** `sort([("valor_contratado", -1)]).skip(0).limit(10)`
+
+### b) Operador `$ne` (exclusão de valor) e `$lt`
+```http
+GET /contratos?uf=CE&programa_ne=PRONAF&valor_lt=50000&limit=5
+```
+* **Filtro MongoDB gerado:** `{"$and": [{"uf": {"$in": ["CE"]}}, {"programa": {"$ne": "PRONAF"}}, {"valor_contratado": {"$lt": 50000.0}}]}`
+
+### c) Operadores `$or` e `$regex` (busca textual case-insensitive)
+```http
+GET /contratos?busca=Verde&limit=5
+```
+* **Filtro MongoDB gerado:**
+```json
+{
+  "$or": [
+    {"codigo_contrato": {"$regex": "Verde", "$options": "i"}},
+    {"programa": {"$regex": "Verde", "$options": "i"}},
+    {"setor": {"$regex": "Verde", "$options": "i"}}
+  ]
+}
+```
+
+### d) Consulta por intervalo de datas (`$gte` e `$lte`)
+```http
+GET /contratos/por-periodo?data_inicio=2022-06-01&data_fim=2022-06-30&uf=CE&limit=10
+```
+* **Filtro MongoDB gerado:** `{"$and": [{"uf": {"$in": ["CE"]}}, {"data_contratacao": {"$gte": ISODate("2022-06-01T00:00:00Z"), "$lte": ISODate("2022-06-30T23:59:59.999999Z")}}]}`
+
+### e) Busca por `$regex` em Municípios
+```http
+GET /municipios?uf=CE&nome=Quixada
+```
+* **Filtro MongoDB gerado:** `{"uf": "CE", "nome": {"$regex": "Quixada", "$options": "i"}}` (retorna Quixadá, código IBGE `2311306`).
 
 ## 12. Efeito do índice em `data_contratacao`
 
