@@ -19,15 +19,15 @@ CAMPOS_ORDENACAO = {"nome", "uf", "_id", "qtd_contratos", "valor_total"}
 def criar_municipio(dados: MunicipioEntrada):
     db = get_db()
     garantir_existe(db.ufs, {"_id": dados.uf}, f"UF '{dados.uf}' não encontrada.")
-    if db.municipios.find_one({"_id": dados._id}):
+    if db.municipios.find_one({"_id": dados.id}):
         raise HTTPException(
             status_code=409,
-            detail=f"Já existe um município cadastrado com o código IBGE {dados._id}.",
+            detail=f"Já existe um município cadastrado com o código IBGE {dados.id}.",
         )
     payload = dados.model_dump()
     doc = {
-        "_id": payload.pop("_id"),
-        **payload
+        "_id": payload.pop("id"),
+        **payload,
         "qtd_contratos": 0,
         "valor_total": 0.0,
     }
