@@ -180,5 +180,5 @@ db.contratos.find({data_contratacao: {$gte: ISODate("2022-03-01"), $lt: ISODate(
 
 | Consulta | Estágio (`stage`) | `totalDocsExamined` | `executionTimeMillis` |
 |---|---|---|---|
-| Com índice | [PREENCHER: IXSCAN/FETCH] | [PREENCHER] | [PREENCHER] |
-| Sem índice (`$natural`) | [PREENCHER: COLLSCAN] | [PREENCHER] | [PREENCHER] |
+| Com índice | FETCH -> IXSCAN | 60.916 | 176 ms |
+| Sem índice (`$natural`) | COLLSCAN | 695.711 | 750 ms |
