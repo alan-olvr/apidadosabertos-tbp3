@@ -251,6 +251,33 @@ def atualizar_contrato(contrato_id: str, dados: ContratoAtualizacao):
     atualizado = db.contratos.find_one({"_id": oid})
     return to_api(atualizado)
 
+@router.delete("/lote")
+def deletar_contratos_em_lote(
+    uf: list[str] | None = Query(default=None, description="Uma ou mais UFs ($in)"),
+    cod_municipio: int | None = Query(default=None, gt=0),
+    programa: str | None = Query(default=None),
+    setor: str | None = Query(default=None),
+    data_inicio: datetime | None = Query(default=None, description="Data inicial ISO (ex: 2022-03-01)"),
+    data_fim: datetime | None = Query(default=None, description="Data final ISO (ex: 2022-03-31)"),
+):
+    filtro = montar_filtro_contratos(
+        uf=uf,
+        cod_municipio=cod_municipio,
+        programa=programa,
+        setor=setor,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+    )
+    if not filtro:
+        raise HTTPException(
+            status_code=400,
+            detail="Informe ao menos um filtro para a exclusão em lote.",
+        )
+
+    db = get_db()
+    resultado = db.contratos.delete_many(filtro)
+    return {"removidos": resultado.deleted_count}
+
 @router.delete("/{contrato_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_contrato(contrato_id: str):
     oid = validar_object_id(contrato_id)

@@ -1,9 +1,3 @@
-"""Converte o FNE_2022.ods em CSV (UTF-8) lendo o XML em streaming.
-
-O XML interno do ODS tem ~915 MB; abrir com pandas estoura a memória.
-Uso (na raiz do projeto):
-    python -m scripts.converter_ods
-"""
 import argparse
 import csv
 import logging
