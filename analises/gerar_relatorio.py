@@ -1,8 +1,3 @@
-"""Gera os gráficos (PNG) e o relatório (Markdown) a partir do MongoDB.
-
-Uso (na raiz do projeto, com o MongoDB rodando e os dados importados):
-    python -m analises.gerar_relatorio
-"""
 import argparse
 import logging
 from datetime import datetime

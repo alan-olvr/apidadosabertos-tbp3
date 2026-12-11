@@ -91,7 +91,6 @@ def atualizar_municipio(cod_municipio: int, dados: MunicipioAtualizacao):
     atualizado=  db.municipios.find_one({"_id": cod_municipio})
     return to_api(atualizado)
     
-
 @router.delete("/{cod_municipio}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_municipio(cod_municipio: int):
     db = get_db()

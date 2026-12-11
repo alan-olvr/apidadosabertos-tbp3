@@ -4,12 +4,10 @@ from bson.errors import InvalidId
 from fastapi import HTTPException
 from pymongo.collection import Collection
 
-
 def validar_object_id(id_str: str) -> ObjectId:
     if not ObjectId.is_valid(id_str):
         raise InvalidId(f"'{id_str}' não é um ObjectId válido.")
     return ObjectId(id_str)
-
 
 def to_api(doc: dict[str, Any] | None) -> dict[str, Any] | None:
     if doc is None:
@@ -19,7 +17,6 @@ def to_api(doc: dict[str, Any] | None) -> dict[str, Any] | None:
     if raw_id is not None:
         saida["id"] = str(raw_id) if isinstance(raw_id, ObjectId) else raw_id
     return saida
-
 
 def paginar_consulta(
     colecao: Collection,
@@ -39,7 +36,6 @@ def paginar_consulta(
         "limit": limit,
         "itens": itens,
     }
-
 
 def garantir_existe(colecao: Collection, filtro: dict[str, Any], mensagem: str) -> dict[str, Any]:
     doc = colecao.find_one(filtro)

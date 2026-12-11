@@ -1,6 +1,4 @@
-"""Gráficos (matplotlib) a partir dos resultados de analises.consultas."""
 from pathlib import Path
-
 import matplotlib
 
 matplotlib.use("Agg")
@@ -13,7 +11,6 @@ COR = "#1F5F8B"
 COR_DESTAQUE = "#E07B39"
 DPI = 150
 
-# Formatação pt-BR
 def _br(numero: float, casas: int = 0) -> str:
     texto = f"{numero:,.{casas}f}"
     return texto.replace(",", "X").replace(".", ",").replace("X", ".")
@@ -53,7 +50,6 @@ def _barras_horizontais(rotulos, valores, textos, titulo, caminho: Path, xlabel:
     ax.spines[["top", "right"]].set_visible(False)
     return _salvar(fig, caminho)
 
-# Gráficos
 def grafico_evolucao_mensal(dados: list[dict], pasta: Path) -> Path:
     meses = [d["mes"] for d in dados]
     valores = [d["valor_total"] for d in dados]

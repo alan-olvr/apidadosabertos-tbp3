@@ -13,7 +13,6 @@ from app.estatisticas import recalcular_estatisticas
 logger = logging.getLogger("estatisticas")
 router = APIRouter(prefix="/estatisticas", tags=["Estatísticas"])
 
-# Impede dois recálculos ao mesmo tempo
 _trava = Lock()
 
 class ResultadoRecalculo(BaseModel):

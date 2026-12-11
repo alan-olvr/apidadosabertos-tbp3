@@ -1,8 +1,3 @@
-"""Consultas estatísticas (aggregate) que alimentam os gráficos e o relatório.
-
-Todas leem a coleção `contratos` e, quando precisam de nomes, fazem $lookup
-na coleção `municipios`.
-"""
 from pymongo.database import Database
 
 CAMPOS_PERMITIDOS = {"uf", "programa", "setor", "porte", "tipo_pessoa", "urbano_rural"}

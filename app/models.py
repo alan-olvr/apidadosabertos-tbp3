@@ -30,10 +30,8 @@ class ContratoBase(BaseModel):
             raise ValueError("UF deve ser uma sigla de 2 letras.")
         return uf
 
-
 class ContratoEntrada(ContratoBase):
     pass
-
 
 class ContratoAtualizacao(BaseModel):
     data_contratacao: datetime | None = None
@@ -56,7 +54,6 @@ class ContratoAtualizacao(BaseModel):
         if len(uf) != 2 or not uf.isalpha():
             raise ValueError("UF deve ser uma sigla de 2 letras.")
         return uf
-
 
 class ContratoSaida(ContratoBase):
     id: str
@@ -125,18 +122,15 @@ class UFSaida(UFEntrada):
     data_primeiro_contrato: datetime | None = None
     data_ultimo_contrato: datetime | None = None
 
-
 class ProgramaEntrada(BaseModel):
     nome: str = Field(..., min_length=1, max_length=120)
     ufs_atuantes: list[str] = Field(default_factory=list)
     setores: list[str] = Field(default_factory=list)
 
-
 class ProgramaAtualizacao(BaseModel):
     nome: str | None = Field(default=None, min_length=1, max_length=120)
     ufs_atuantes: list[str] | None = None
     setores: list[str] | None = None
-
 
 class ProgramaSaida(ProgramaEntrada):
     id: str
@@ -152,12 +146,10 @@ class SetorEntrada(BaseModel):
     ufs_atuantes: list[str] = Field(default_factory=list)
     programas: list[str] = Field(default_factory=list)
 
-
 class SetorAtualizacao(BaseModel):
     nome: str | None = Field(default=None, min_length=1, max_length=120)
     ufs_atuantes: list[str] | None = None
     programas: list[str] | None = None
-
 
 class SetorSaida(SetorEntrada):
     id: str

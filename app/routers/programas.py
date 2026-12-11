@@ -15,7 +15,6 @@ router = APIRouter(prefix="/programas", tags=["Programas"])
 
 CAMPOS_ORDENACAO = {"nome", "qtd_contratos", "valor_total", "valor_medio", "valor_maximo"}
 
-
 @router.post("", response_model=ProgramaSaida, status_code=status.HTTP_201_CREATED)
 def criar_programa(dados: ProgramaEntrada):
     db = get_db()
@@ -31,7 +30,6 @@ def criar_programa(dados: ProgramaEntrada):
     resultado = db.programas.insert_one(doc)
     criado = db.programas.find_one({"_id": resultado.inserted_id})
     return to_api(criado)
-
 
 @router.get("", response_model=PaginaResposta[ProgramaSaida])
 def listar_programas(
@@ -58,14 +56,12 @@ def listar_programas(
     direcao = 1 if ordem == "asc" else -1
     return paginar_consulta(db.programas, filtro, skip=skip, limit=limit, ordenacao=[(sort_by, direcao)])
 
-
 @router.get("/{programa_id}", response_model=ProgramaSaida)
 def obter_programa(programa_id: str):
     oid = validar_object_id(programa_id)
     db = get_db()
     doc = garantir_existe(db.programas, {"_id": oid}, "Programa não encontrado.")
     return to_api(doc)
-
 
 @router.patch("/{programa_id}", response_model=ProgramaSaida)
 def atualizar_programa(programa_id: str, dados: ProgramaAtualizacao):

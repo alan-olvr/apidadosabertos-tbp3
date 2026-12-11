@@ -171,7 +171,6 @@ GET /municipios?uf=CE&nome=Quixada
 Execute no mongosh (ou na aba de shell do Compass) e compare:
 
 ```js
-// com índice
 db.contratos.find({data_contratacao: {$gte: ISODate("2022-03-01"), $lt: ISODate("2022-04-01")}}).explain("executionStats")
 
 // forçando varredura completa da coleção

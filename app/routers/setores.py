@@ -15,7 +15,6 @@ router = APIRouter(prefix="/setores", tags=["Setores"])
 
 CAMPOS_ORDENACAO = {"nome", "qtd_contratos", "valor_total", "valor_medio", "valor_maximo"}
 
-
 @router.post("", response_model=SetorSaida, status_code=status.HTTP_201_CREATED)
 def criar_setor(dados: SetorEntrada):
     db = get_db()
@@ -31,7 +30,6 @@ def criar_setor(dados: SetorEntrada):
     resultado = db.setores.insert_one(doc)
     criado = db.setores.find_one({"_id": resultado.inserted_id})
     return to_api(criado)
-
 
 @router.get("", response_model=PaginaResposta[SetorSaida])
 def listar_setores(
@@ -58,14 +56,12 @@ def listar_setores(
     direcao = 1 if ordem == "asc" else -1
     return paginar_consulta(db.setores, filtro, skip=skip, limit=limit, ordenacao=[(sort_by, direcao)])
 
-
 @router.get("/{setor_id}", response_model=SetorSaida)
 def obter_setor(setor_id: str):
     oid = validar_object_id(setor_id)
     db = get_db()
     doc = garantir_existe(db.setores, {"_id": oid}, "Setor não encontrado.")
     return to_api(doc)
-
 
 @router.patch("/{setor_id}", response_model=SetorSaida)
 def atualizar_setor(setor_id: str, dados: SetorAtualizacao):
@@ -80,7 +76,6 @@ def atualizar_setor(setor_id: str, dados: SetorAtualizacao):
     db.setores.update_one({"_id": oid}, {"$set": alteracoes})
     atualizado = db.setores.find_one({"_id": oid})
     return to_api(atualizado)
-
 
 @router.delete("/{setor_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_setor(setor_id: str):

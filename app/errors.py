@@ -7,7 +7,6 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 logger = logging.getLogger("api.errors")
 
-
 def registrar_handlers_erro(app: FastAPI) -> None:
     @app.exception_handler(InvalidId)
     async def erro_object_id_invalido(_: Request, exc: InvalidId):

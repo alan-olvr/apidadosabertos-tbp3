@@ -1,9 +1,3 @@
-"""Recalcula os campos agregados das coleções ufs, municipios, programas e setores
-a partir da coleção `contratos`, usando o aggregate() do MongoDB.
-
-Esses campos são um "snapshot": ficam desatualizados quando contratos são
-inseridos, alterados ou removidos pela API. Basta chamar recalcular_estatisticas().
-"""
 import logging
 from pymongo import UpdateOne
 from pymongo.database import Database

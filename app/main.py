@@ -46,7 +46,6 @@ async def log_requisicoes(request: Request, call_next):
     )
     return resposta
 
-
 app.include_router(relatorios.router)
 app.include_router(estatisticas.router)
 app.include_router(contratos.router)
@@ -58,7 +57,6 @@ app.include_router(setores.router)
 @app.get("/", tags=["Sistema"])
 def home():
     return {"mensagem": "API FNE 2022 ativa.", "documentacao": "/docs"}
-
 
 @app.get("/saude", tags=["Sistema"])
 def saude():

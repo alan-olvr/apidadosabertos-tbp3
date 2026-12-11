@@ -1,9 +1,3 @@
-"""Relatórios e estatísticas (A6): consultas com aggregate() sobre `contratos`.
-
-Estágios usados: $match, $group, $sort, $project, $limit, $lookup e $unwind.
-Todos os endpoints aceitam os mesmos filtros opcionais (UF, programa, setor,
-porte, tipo de pessoa, zona, intervalo de datas e faixa de valor).
-"""
 import logging
 from datetime import date, datetime, time, timedelta
 from enum import Enum
@@ -17,7 +11,6 @@ from app.database import get_db
 logger = logging.getLogger("relatorios")
 router = APIRouter(prefix="/relatorios", tags=["Relatórios / Agregações"])
 
-# Modelos de resposta
 class CampoAgrupamento(str, Enum):
     uf = "uf"
     programa = "programa"
@@ -82,7 +75,6 @@ class ProgramaSetor(BaseModel):
     qtd_contratos: int
     valor_total: float
 
-# Filtros comuns e utilitários
 def filtros_contratos(
     uf: list[str] | None = Query(default=None, description="Uma ou mais UFs (ex.: uf=CE&uf=PI)."),
     programa: str | None = Query(default=None, description="Nome exato do programa."),
@@ -95,7 +87,6 @@ def filtros_contratos(
     valor_min: float | None = Query(default=None, ge=0, description="Valor contratado mínimo."),
     valor_max: float | None = Query(default=None, ge=0, description="Valor contratado máximo."),
 ) -> dict:
-    """Valida os parâmetros e monta o filtro do estágio $match."""
     if inicio and fim and inicio > fim:
         raise HTTPException(status_code=422, detail="A data inicial não pode ser maior que a data final.")
     if valor_min is not None and valor_max is not None and valor_min > valor_max:
@@ -160,7 +151,6 @@ _ESTATISTICAS = {
 }
 _MONETARIOS = ("valor_total", "valor_medio", "valor_maximo", "valor_minimo")
 
-# Endpoints
 @router.get("/resumo", response_model=ResumoGeral)
 def resumo(filtro: dict = Depends(filtros_contratos), db: Database = Depends(get_db)):
     pipeline = [
